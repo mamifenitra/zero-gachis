@@ -45,22 +45,23 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-600 via-teal-500 to-accent-600 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 opacity-20">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+      {/* Animated background decoration */}
+      <div className="fixed inset-0 opacity-30 pointer-events-none">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl animate-float-slow" style={{ animationDelay: '0.5s' }}></div>
+        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-accent-300 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
       </div>
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
-        <div className="text-center mb-12">
-          <div className="text-7xl mb-4 animate-bounce">🌱</div>
-          <h1 className="text-5xl font-black text-white drop-shadow-lg mb-2">Zéro Gâchis</h1>
-          <p className="text-xl text-white/90 font-bold">Donnez une seconde vie à vos objets</p>
+        <div className="text-center mb-12 animate-fadeInUp">
+          <div className="text-8xl mb-6 animate-bounce-light">🌱</div>
+          <h1 className="text-6xl font-black text-white drop-shadow-2xl mb-3">Zéro Gâchis</h1>
+          <p className="text-2xl text-white/90 font-bold drop-shadow-lg">Donnez une seconde vie à vos objets</p>
         </div>
 
         {/* Form Card */}
-        <Card className="p-8 shadow-2xl border-2 border-white/20 backdrop-blur">
+        <Card className="p-8 shadow-premium border-2 border-white/30 backdrop-blur-xl animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
           <h2 className="text-3xl font-black text-gray-800 mb-8 text-center">
             {isSignup ? "✨ Créer un compte" : "🔐 Se connecter"}
           </h2>

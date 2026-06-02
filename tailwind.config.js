@@ -37,26 +37,52 @@ export default {
         heading: ['Segoe UI', 'Roboto', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        md: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-        lg: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-        xl: '0 25px 50px -12px rgb(0 0 0 / 0.15)',
-        'glow': '0 0 20px rgba(20, 184, 166, 0.4)',
-        'glow-accent': '0 0 20px rgba(236, 72, 153, 0.4)',
+        'glow': '0 0 25px rgba(20, 184, 166, 0.5)',
+        'glow-lg': '0 0 50px rgba(20, 184, 166, 0.4)',
+        'glow-accent': '0 0 25px rgba(236, 72, 153, 0.5)',
+        'inner-glow': 'inset 0 0 15px rgba(20, 184, 166, 0.2)',
+        'premium': '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 25px rgba(20, 184, 166, 0.2)',
       },
       animation: {
-        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'float': 'float 3s ease-in-out infinite',
+        'float-slow': 'float 4s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+        'shimmer': 'shimmer 2s infinite',
+        'slideIn': 'slideIn 0.5s ease-out',
+        'fadeInUp': 'fadeInUp 0.6s ease-out',
+        'bounce-light': 'bounce-light 2s ease-in-out infinite',
       },
       keyframes: {
-        'pulse-glow': {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(20, 184, 166, 0.7)' },
-          '50%': { boxShadow: '0 0 0 10px rgba(20, 184, 166, 0)' },
-        },
         'float': {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
+          '0%, 100%': { transform: 'translateY(0px) rotateX(0deg)' },
+          '50%': { transform: 'translateY(-12px) rotateX(5deg)' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 25px rgba(20, 184, 166, 0.3)' },
+          '50%': { boxShadow: '0 0 50px rgba(20, 184, 166, 0.6)' },
+        },
+        'shimmer': {
+          '0%': { backgroundPosition: '-1000px 0' },
+          '100%': { backgroundPosition: '1000px 0' },
+        },
+        'slideIn': {
+          'from': { opacity: '0', transform: 'translateX(-10px)' },
+          'to': { opacity: '1', transform: 'translateX(0)' },
+        },
+        'fadeInUp': {
+          'from': { opacity: '0', transform: 'translateY(20px)' },
+          'to': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'bounce-light': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
         }
+      },
+      backdropBlur: {
+        'xl': '20px',
+      },
+      transitionDuration: {
+        '2000': '2000ms',
       }
     },
   },
