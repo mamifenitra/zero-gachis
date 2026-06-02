@@ -1,47 +1,136 @@
-import { useState } from "react";
-import { supabase } from "../utils/supabaseClient";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react"
+import { supabase } from "../utils/supabaseClient"
+import { useNavigate } from "react-router-dom"
+import Input from "../components/Input"
+import Button from "../components/Button"
+import Card from "../components/Card"
 
 export default function Login() {
-    const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState(""); 
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("") 
+  const [error, setError] = useState("")
+  const [isSignup, setIsSignup] = useState(false)
+  const navigate = useNavigate()
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    e.preventDefault()
+    setError("")
+    setLoading(true)
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      alert(error.message);
+      setError(error.message)
     } else {
-      navigate("/dashboard");
+      navigate("/dashboard")
     }
-    setLoading(false);
+    setLoading(false)
   }
 
   const handleSignup = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signUp({ email, password });
+    e.preventDefault()
+    setError("")
+    setLoading(true)
+    const { error } = await supabase.auth.signUp({ email, password })
     if (error) {
-      alert(error.message);
+      setError(error.message)
     } else {
-      alert("Sign up successful! Please check your email to confirm your account.");
+      setError("")
+      setEmail("")
+      setPassword("")
+      alert("Inscription réussie ! Veuillez vérifier votre email pour confirmer votre compte.")
+      setIsSignup(false)
     }
-    setLoading(false);
+    setLoading(false)
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc', borderRadius: '10px' }}>
-      <h2>Connexion / Inscription</h2>
-      <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <button type="submit" disabled={loading}>Se connecter</button>
-        <button type="button" onClick={handleSignup} disabled={loading} style={{ background: '#eee' }}>Créer un compte</button>
-      </form>
-    </div>
-  );
+    <div className="min-h-screen bg-gradient-to-br from-primary-600 via-teal-500 to-accent-600 flex items-center justify-center px-4 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+      </div>
 
+      <div className="w-full max-w-md relative z-10">
+        {/* Logo */}
+        <div className="text-center mb-12">
+          <div className="text-7xl mb-4 animate-bounce">🌱</div>
+          <h1 className="text-5xl font-black text-white drop-shadow-lg mb-2">Zéro Gâchis</h1>
+          <p className="text-xl text-white/90 font-bold">Donnez une seconde vie à vos objets</p>
+        </div>
+
+        {/* Form Card */}
+        <Card className="p-8 shadow-2xl border-2 border-white/20 backdrop-blur">
+          <h2 className="text-3xl font-black text-gray-800 mb-8 text-center">
+            {isSignup ? "✨ Créer un compte" : "🔐 Se connecter"}
+          </h2>
+
+          {error && (
+            <div className="mb-6 p-4 bg-red-100 border-2 border-red-400 text-red-700 rounded-lg text-sm font-semibold">
+              ❌ {error}
+            </div>
+          )}
+
+          <form 
+            onSubmit={isSignup ? handleSignup : handleLogin} 
+            className="flex flex-col gap-5"
+          >
+            <Input 
+              label="📧 Email"
+              type="email" 
+              placeholder="votre@email.com" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              required
+            />
+            
+            <Input 
+              label="🔑 Mot de passe"
+              type="password" 
+              placeholder="••••••••" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              required
+              minLength={6}
+            />
+
+            <Button 
+              type="submit" 
+              disabled={loading}
+              size="lg"
+              className="w-full font-black text-lg"
+            >
+              {loading ? "⏳ Veuillez patienter..." : isSignup ? "✨ Créer un compte" : "🔐 Se connecter"}
+            </Button>
+          </form>
+
+          <div className="mt-8 pt-8 border-t-2 border-gray-200">
+            <p className="text-center text-gray-600 font-semibold mb-4">
+              {isSignup ? "Vous avez déjà un compte ?" : "Pas encore de compte ?"}
+            </p>
+            <Button 
+              type="button" 
+              onClick={() => {
+                setIsSignup(!isSignup)
+                setError("")
+              }}
+              variant="outline"
+              size="lg"
+              className="w-full font-black text-lg"
+              disabled={loading}
+            >
+              {isSignup ? "🔐 Se connecter" : "✨ S'inscrire"}
+            </Button>
+          </div>
+        </Card>
+
+        {/* Footer */}
+        <div className="mt-12 text-center">
+          <p className="text-lg font-bold text-white drop-shadow-lg">
+            💚 Gratuit • Écologique • Anti-gaspillage
+          </p>
+        </div>
+      </div>
+    </div>
+  )
 }
