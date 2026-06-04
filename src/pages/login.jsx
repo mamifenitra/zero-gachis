@@ -88,7 +88,7 @@ export default function Login() {
             <Input 
               label="🔑 Mot de passe"
               type="password" 
-              placeholder="••••••••" 
+              placeholder="" 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
               required
