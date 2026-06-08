@@ -1,60 +1,70 @@
 import { useNavigate } from 'react-router-dom'
-import Card from './Card'
-import Badge from './Badge'
+
+const CAT_ICONS = {
+  livres: '📚', vêtements: '👕', meubles: '🛋️',
+  électronique: '💻', jouets: '🧸', autre: '📦'
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  if (!lat1 || !lat2) return null
+  const R = 6371
+  const dLat = (lat2 - lat1) * Math.PI / 180
+  const dLon = (lon2 - lon1) * Math.PI / 180
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))
+}
 
 export default function AnnonceCard({ annonce, userPos }) {
   const navigate = useNavigate()
-
-  function distanceKm(lat1, lon1, lat2, lon2) {
-    if (!lat1 || !lat2) return null
-    const R = 6371
-    const dLat = (lat2 - lat1) * Math.PI / 180
-    const dLon = (lon2 - lon1) * Math.PI / 180
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  }
-
-  const distance = userPos && annonce.latitude ? distanceKm(userPos.lat, userPos.lon, annonce.latitude, annonce.longitude) : null
+  const distance = userPos && annonce.latitude 
+    ? distanceKm(userPos.lat, userPos.lon, annonce.latitude, annonce.longitude) 
+    : null
 
   return (
-    <Card 
-      className="cursor-pointer group overflow-hidden transform hover:scale-110 transition-all duration-500 h-full flex flex-col"
+    <article 
+      className="bg-white rounded-xl border border-stone-200 overflow-hidden cursor-pointer group hover:border-stone-300 hover:shadow-md transition-all duration-200 flex flex-col h-full"
       onClick={() => navigate(`/annonce/${annonce.id}`)}
     >
-      {annonce.image_url && (
-        <div className="relative mb-4 h-48 bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg overflow-hidden">
-          <img 
-            src={annonce.image_url} 
-            alt={annonce.titre}
-            className="w-full h-full object-cover group-hover:scale-125 transition-transform duration-700 group-hover:brightness-110"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-          <div className="absolute inset-0 border-2 border-primary-400 opacity-0 group-hover:opacity-30 rounded-lg transition-opacity duration-500"></div>
-        </div>
-      )}
-      
-      <div className="flex-1 flex flex-col">
-        <div className="flex justify-between items-start gap-2 mb-3">
-          <h3 className="font-black text-lg text-gray-800 line-clamp-2 group-hover:text-primary-600 transition-colors duration-300">{annonce.titre}</h3>
-        </div>
-
-        <div className="mb-2">
-          <Badge variant="green" className="font-bold text-sm animate-fadeInUp">{annonce.categorie}</Badge>
-        </div>
-
-        <p className="text-gray-600 text-sm line-clamp-2 mb-4 group-hover:text-gray-800 transition-colors duration-300 flex-1">{annonce.description}</p>
-
-        <div className="flex justify-between items-center text-xs font-bold pt-4 border-t border-gray-100 group-hover:border-primary-200 transition-colors duration-300">
-          <div className="flex items-center gap-1">
-            {distance ? (
-              <span className="text-primary-600 bg-primary-50 px-3 py-1 rounded-full group-hover:bg-primary-100 transition-colors duration-300">📍 {distance.toFixed(1)} km</span>
-            ) : (
-              <span className="text-gray-500 bg-gray-100 px-3 py-1 rounded-full">📍 Local</span>
-            )}
-          </div>
-          <span className="text-primary-600 group-hover:text-accent-500 transition-all duration-300 group-hover:translate-x-1">→</span>
+      {/* Image */}
+      <div className="relative h-48 bg-stone-100 overflow-hidden flex-shrink-0">
+        {annonce.image_url 
+          ? <img 
+              src={annonce.image_url} 
+              alt={annonce.titre}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          : <div className="w-full h-full flex items-center justify-center">
+              <span className="text-4xl opacity-30">{CAT_ICONS[annonce.categorie] || '📦'}</span>
+            </div>
+        }
+        <div className="absolute top-3 left-3">
+          <span className="inline-flex items-center gap-1 bg-white/90 backdrop-blur-sm text-stone-700 text-xs font-medium px-2.5 py-1 rounded-full border border-stone-200/50">
+            {CAT_ICONS[annonce.categorie] || '📦'} {annonce.categorie}
+          </span>
         </div>
       </div>
-    </Card>
+
+      {/* Content */}
+      <div className="p-4 flex flex-col flex-1">
+        <h3 className="font-semibold text-stone-900 text-sm leading-snug line-clamp-2 mb-2 group-hover:text-green-700 transition-colors" style={{fontFamily: 'var(--font-body)'}}>
+          {annonce.titre}
+        </h3>
+        <p className="text-stone-500 text-xs line-clamp-2 mb-3 flex-1 leading-relaxed">
+          {annonce.description || 'Aucune description.'}
+        </p>
+        <div className="flex items-center justify-between">
+          {distance 
+            ? <span className="text-xs text-stone-400 flex items-center gap-1">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {distance.toFixed(0)} km
+              </span>
+            : <span className="text-xs text-stone-400">Local</span>
+          }
+          <span className="text-green-600 text-xs font-medium group-hover:translate-x-0.5 transition-transform">
+            Voir →
+          </span>
+        </div>
+      </div>
+    </article>
   )
 }
