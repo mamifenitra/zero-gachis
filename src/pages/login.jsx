@@ -1,15 +1,13 @@
 import { useState } from "react"
 import { supabase } from "../utils/supabaseClient"
 import { useNavigate } from "react-router-dom"
-import Input from "../components/Input"
-import Button from "../components/Button"
-import Card from "../components/Card"
 
 export default function Login() {
   const [loading, setLoading] = useState(false)
   const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("") 
+  const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
   const [isSignup, setIsSignup] = useState(false)
   const navigate = useNavigate()
 
@@ -18,11 +16,7 @@ export default function Login() {
     setError("")
     setLoading(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      setError(error.message)
-    } else {
-      navigate("/dashboard")
-    }
+    if (error) { setError(error.message) } else { navigate("/dashboard") }
     setLoading(false)
   }
 
@@ -34,103 +28,82 @@ export default function Login() {
     if (error) {
       setError(error.message)
     } else {
-      setError("")
-      setEmail("")
-      setPassword("")
-      alert("Inscription réussie ! Veuillez vérifier votre email pour confirmer votre compte.")
+      setEmail(""); setPassword("")
+      setSuccess("Compte créé ! Vérifiez votre email pour confirmer.")
       setIsSignup(false)
     }
     setLoading(false)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-600 via-teal-500 to-accent-600 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Animated background decoration */}
-      <div className="fixed inset-0 opacity-30 pointer-events-none">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl animate-float"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl animate-float-slow" style={{ animationDelay: '0.5s' }}></div>
-        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-accent-300 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
+    <div className="min-h-screen bg-stone-50 flex flex-col">
+      <div className="p-6">
+        <button onClick={() => navigate('/')} className="flex items-center gap-2 group">
+          <div className="w-7 h-7 bg-green-600 rounded-lg flex items-center justify-center group-hover:bg-green-700 transition-colors">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22V12M12 12C12 7 7 4 2 6M12 12C12 7 17 4 22 6"/>
+            </svg>
+          </div>
+          <span className="text-sm font-semibold text-stone-800">Zéro Gâchis</span>
+        </button>
       </div>
 
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo */}
-        <div className="text-center mb-12 animate-fadeInUp">
-          <div className="text-8xl mb-6 animate-bounce-light">🌱</div>
-          <h1 className="text-6xl font-black text-white drop-shadow-2xl mb-3">Zéro Gâchis</h1>
-          <p className="text-2xl text-white/90 font-bold drop-shadow-lg">Donnez une seconde vie à vos objets</p>
-        </div>
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <h1 className="text-2xl text-stone-900 mb-1" style={{fontFamily: 'var(--font-display)', fontWeight: 400}}>
+              {isSignup ? "Créer un compte" : "Bon retour"}
+            </h1>
+            <p className="text-sm text-stone-500">
+              {isSignup ? "Rejoignez la communauté anti-gaspillage" : "Connectez-vous pour continuer"}
+            </p>
+          </div>
 
-        {/* Form Card */}
-        <Card className="p-8 shadow-premium border-2 border-white/30 backdrop-blur-xl animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
-          <h2 className="text-3xl font-black text-gray-800 mb-8 text-center">
-            {isSignup ? "✨ Créer un compte" : "🔐 Se connecter"}
-          </h2>
+          {error && <div className="mb-5 p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">{error}</div>}
+          {success && <div className="mb-5 p-3.5 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">{success}</div>}
 
-          {error && (
-            <div className="mb-6 p-4 bg-red-100 border-2 border-red-400 text-red-700 rounded-lg text-sm font-semibold">
-              ❌ {error}
+          <form onSubmit={isSignup ? handleSignup : handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Email</label>
+              <input
+                type="email" value={email} onChange={e => setEmail(e.target.value)}
+                placeholder="votre@email.com" required
+                className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition-all"
+              />
             </div>
-          )}
-
-          <form 
-            onSubmit={isSignup ? handleSignup : handleLogin} 
-            className="flex flex-col gap-5"
-          >
-            <Input 
-              label="📧 Email"
-              type="email" 
-              placeholder="votre@email.com" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              required
-            />
-            
-            <Input 
-              label="🔑 Mot de passe"
-              type="password" 
-              placeholder="" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              required
-              minLength={6}
-            />
-
-            <Button 
-              type="submit" 
-              disabled={loading}
-              size="lg"
-              className="w-full font-black text-lg"
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Mot de passe</label>
+              <input
+                type="password" value={password} onChange={e => setPassword(e.target.value)}
+                placeholder="••••••••" required minLength={6}
+                className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition-all"
+              />
+            </div>
+            <button
+              type="submit" disabled={loading}
+              className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm py-2.5 rounded-lg transition-all"
             >
-              {loading ? "⏳ Veuillez patienter..." : isSignup ? "✨ Créer un compte" : "🔐 Se connecter"}
-            </Button>
+              {loading ? "Chargement…" : isSignup ? "Créer un compte" : "Se connecter"}
+            </button>
           </form>
 
-          <div className="mt-8 pt-8 border-t-2 border-gray-200">
-            <p className="text-center text-gray-600 font-semibold mb-4">
-              {isSignup ? "Vous avez déjà un compte ?" : "Pas encore de compte ?"}
+          <div className="mt-6 pt-6 border-t border-stone-200 text-center">
+            <p className="text-sm text-stone-500">
+              {isSignup ? "Déjà un compte ?" : "Pas encore de compte ?"}
+              {' '}
+              <button
+                onClick={() => { setIsSignup(!isSignup); setError(""); setSuccess("") }}
+                className="text-green-700 font-medium hover:underline"
+              >
+                {isSignup ? "Se connecter" : "S'inscrire"}
+              </button>
             </p>
-            <Button 
-              type="button" 
-              onClick={() => {
-                setIsSignup(!isSignup)
-                setError("")
-              }}
-              variant="outline"
-              size="lg"
-              className="w-full font-black text-lg"
-              disabled={loading}
-            >
-              {isSignup ? "🔐 Se connecter" : "✨ S'inscrire"}
-            </Button>
           </div>
-        </Card>
-
-        {/* Footer */}
-        <div className="mt-12 text-center">
-          <p className="text-lg font-bold text-white drop-shadow-lg">
-            💚 Gratuit • Écologique • Anti-gaspillage
-          </p>
         </div>
+      </div>
+
+      <div className="p-6 text-center">
+        <p className="text-xs text-stone-400">Gratuit · Écologique · Anti-gaspillage</p>
       </div>
     </div>
   )
