@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../utils/supabaseClient'
 import Header from '../components/Header'
-import Button from '../components/Button'
-import Badge from '../components/Badge'
-import Card from '../components/Card'
+
+const CAT_ICONS = {
+  livres: '📚', vêtements: '👕', meubles: '🛋️',
+  électronique: '💻', jouets: '🧸', autre: '📦'
+}
 
 export default function Annonce() {
   const { id } = useParams()
@@ -26,104 +28,91 @@ export default function Annonce() {
   }
 
   if (loading) return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-primary-50 to-accent-50">
+    <div className="min-h-screen bg-stone-50">
       <Header user={user} />
-      <div className="max-w-3xl mx-auto px-4 py-24 text-center">
-        <div className="inline-block text-6xl animate-bounce mb-4">📦</div>
-        <p className="text-2xl font-bold text-gray-600">Chargement de l'annonce...</p>
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin w-6 h-6 border-2 border-stone-300 border-t-green-600 rounded-full" />
       </div>
     </div>
   )
-  
+
   if (!annonce) return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-primary-50 to-accent-50">
+    <div className="min-h-screen bg-stone-50">
       <Header user={user} />
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
-        <p className="text-2xl font-bold text-gray-600 mb-6">Annonce introuvable.</p>
-        <Button onClick={() => navigate('/')} size="lg">🏠 Retour à l'accueil</Button>
+        <p className="text-stone-600 mb-6">Annonce introuvable.</p>
+        <button onClick={() => navigate('/')} className="text-sm text-green-700 hover:underline">← Retour à l'accueil</button>
       </div>
     </div>
   )
+
+  const isAvailable = annonce.statut === 'disponible' || annonce.statut === 'actif'
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-primary-50 to-accent-50">
+    <div className="min-h-screen bg-stone-50">
       <Header user={user} />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Back button */}
-        <button 
-          onClick={() => navigate(-1)} 
-          className="text-primary-600 hover:text-primary-700 mb-8 font-bold text-lg transition hover:scale-110"
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-800 mb-8 transition-colors"
         >
-          ← Retour
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Retour
         </button>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Image */}
-          <div className="lg:col-span-2">
+        <div className="grid lg:grid-cols-5 gap-8">
+          <div className="lg:col-span-3 space-y-6">
             {annonce.image_url
-              ? <img 
-                  src={annonce.image_url} 
-                  alt={annonce.titre} 
-                  className="w-full rounded-2xl max-h-96 object-cover shadow-2xl border-4 border-white"
-                />
-              : <div className="w-full h-96 bg-gradient-to-br from-gray-200 to-gray-400 rounded-2xl flex items-center justify-center text-8xl shadow-2xl border-4 border-white">
-                  📦
+              ? <img src={annonce.image_url} alt={annonce.titre} className="w-full rounded-2xl aspect-video object-cover border border-stone-200 shadow-sm" />
+              : <div className="w-full aspect-video bg-stone-100 rounded-2xl flex items-center justify-center border border-stone-200">
+                  <span className="text-6xl opacity-20">{CAT_ICONS[annonce.categorie] || '📦'}</span>
                 </div>
             }
-
-            {/* Description */}
             {annonce.description && (
-              <Card className="mt-8 p-8 bg-gradient-to-br from-primary-50 to-teal-50 border-2 border-primary-200">
-                <h3 className="text-2xl font-black text-gray-800 mb-4">📝 Description</h3>
-                <p className="text-lg text-gray-700 leading-relaxed whitespace-pre-wrap">
-                  {annonce.description}
-                </p>
-              </Card>
+              <div className="bg-white rounded-xl border border-stone-200 p-6">
+                <h3 className="text-sm font-semibold text-stone-800 mb-3">Description</h3>
+                <p className="text-stone-600 text-sm leading-relaxed whitespace-pre-wrap">{annonce.description}</p>
+              </div>
             )}
           </div>
 
-          {/* Sidebar */}
-          <div>
-            {/* Header */}
-            <Card className="p-8 mb-8 border-2 border-primary-200 shadow-2xl">
-              <h1 className="text-3xl font-black text-gray-800 mb-4">{annonce.titre}</h1>
-              
-              <div className="flex gap-2 items-center mb-6 flex-wrap">
-                <Badge variant="green" className="font-bold text-lg">📦 {annonce.categorie}</Badge>
-                <Badge 
-                  variant={annonce.statut === 'disponible' ? 'green' : 'gray'}
-                  className="font-bold text-lg"
-                >
-                  {annonce.statut === 'disponible' ? '✅ Disponible' : '✓ Donné'}
-                </Badge>
+          <div className="lg:col-span-2 space-y-4">
+            <div className="bg-white rounded-xl border border-stone-200 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
+                  isAvailable ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
+                }`}>
+                  {isAvailable && <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse inline-block"></span>}
+                  {isAvailable ? 'Disponible' : 'Déjà donné'}
+                </span>
+                <span className="text-xs text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200">
+                  {CAT_ICONS[annonce.categorie]} {annonce.categorie}
+                </span>
               </div>
-
-              <p className="text-sm text-gray-600 font-semibold">
-                📅 {new Date(annonce.created_at).toLocaleDateString('fr', { year: 'numeric', month: 'long', day: 'numeric' })}
+              <h1 className="text-xl text-stone-900 mb-4 leading-snug" style={{fontFamily: 'var(--font-display)', fontWeight: 400}}>
+                {annonce.titre}
+              </h1>
+              <p className="text-xs text-stone-400 mb-6">
+                Publié le {new Date(annonce.created_at).toLocaleDateString('fr', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
-            </Card>
-
-            {/* CTA */}
-            {annonce.statut === 'disponible' && (
-              <Button
-                onClick={contacter}
-                size="lg"
-                className="w-full font-black text-xl mb-6 shadow-2xl"
-              >
-                💬 Contacter
-              </Button>
-            )}
-
-            {annonce.statut !== 'disponible' && (
-              <Card className="text-center py-12 bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-gray-300 shadow-lg">
-                <p className="text-3xl mb-3">✨</p>
-                <p className="text-lg font-black text-gray-700">
-                  Cet objet a trouvé preneur !
-                </p>
-                <p className="text-sm text-gray-600 mt-2 font-semibold">Bravo au nouveau propriétaire ! 🎉</p>
-              </Card>
-            )}
+              {isAvailable
+                ? <button onClick={contacter} className="w-full bg-green-600 hover:bg-green-700 text-white font-medium text-sm py-3 rounded-lg transition-all">
+                    Contacter le donateur
+                  </button>
+                : <div className="bg-stone-50 rounded-lg p-4 text-center border border-stone-200">
+                    <p className="text-sm text-stone-500">Cet objet a déjà trouvé preneur</p>
+                    <button onClick={() => navigate('/')} className="text-xs text-green-700 hover:underline mt-2 inline-block">
+                      Voir d'autres annonces →
+                    </button>
+                  </div>
+              }
+            </div>
+            <div className="bg-green-50 rounded-xl border border-green-100 p-4">
+              <p className="text-xs text-green-800 font-medium mb-1">💡 Bon à savoir</p>
+              <p className="text-xs text-green-700 leading-relaxed">
+                En contactant le donateur, vous participez à réduire le gaspillage. Merci pour votre engagement !
+              </p>
+            </div>
           </div>
         </div>
       </div>
