@@ -49,67 +49,69 @@ export default function Annonce() {
   const isAvailable = annonce.statut === 'disponible' || annonce.statut === 'actif'
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="annonce-detail-layout">
       <Header user={user} />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="annonce-detail-container container">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-800 mb-8 transition-colors"
+          className="back-btn"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           Retour
         </button>
 
-        <div className="grid lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3 space-y-6">
-            {annonce.image_url
-              ? <img src={annonce.image_url} alt={annonce.titre} className="w-full rounded-2xl aspect-video object-cover border border-stone-200 shadow-sm" />
-              : <div className="w-full aspect-video bg-stone-100 rounded-2xl flex items-center justify-center border border-stone-200">
-                  <span className="text-6xl opacity-20">{CAT_ICONS[annonce.categorie] || '📦'}</span>
-                </div>
-            }
+        <div className="detail-grid">
+          <div className="detail-main-column">
+            <div className="detail-image-box">
+              {annonce.image_url
+                ? <img src={annonce.image_url} alt={annonce.titre} />
+                : <span>{CAT_ICONS[annonce.categorie] || '📦'}</span>
+              }
+            </div>
             {annonce.description && (
-              <div className="bg-white rounded-xl border border-stone-200 p-6">
-                <h3 className="text-sm font-semibold text-stone-800 mb-3">Description</h3>
-                <p className="text-stone-600 text-sm leading-relaxed whitespace-pre-wrap">{annonce.description}</p>
+              <div className="detail-description-box">
+                <h3 className="detail-section-title">Description</h3>
+                <p className="detail-description-text">{annonce.description}</p>
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white rounded-xl border border-stone-200 p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
-                  isAvailable ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-stone-100 text-stone-500 border border-stone-200'
-                }`}>
-                  {isAvailable && <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse inline-block"></span>}
+          <div className="detail-sidebar-column">
+            <div className="detail-sticky-card">
+              <div className="detail-badge-row">
+                <span className={`status-indicator-badge ${isAvailable ? 'available' : 'claimed'}`}>
+                  {isAvailable && <span className="status-pulse animate-pulse"></span>}
                   {isAvailable ? 'Disponible' : 'Déjà donné'}
                 </span>
-                <span className="text-xs text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200">
+                <span className="badge badge-outline">
                   {CAT_ICONS[annonce.categorie]} {annonce.categorie}
                 </span>
               </div>
-              <h1 className="text-xl text-stone-900 mb-4 leading-snug" style={{fontFamily: 'var(--font-display)', fontWeight: 400}}>
+              <h1 className="detail-title">
                 {annonce.titre}
               </h1>
-              <p className="text-xs text-stone-400 mb-6">
+              <p className="detail-date">
                 Publié le {new Date(annonce.created_at).toLocaleDateString('fr', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
               {isAvailable
-                ? <button onClick={contacter} className="w-full bg-green-600 hover:bg-green-700 text-white font-medium text-sm py-3 rounded-lg transition-all">
+                ? <button
+                    onClick={contacter}
+                    className="btn btn-primary"
+                    style={{ width: '100%', padding: '0.75rem' }}
+                  >
                     Contacter le donateur
                   </button>
-                : <div className="bg-stone-50 rounded-lg p-4 text-center border border-stone-200">
-                    <p className="text-sm text-stone-500">Cet objet a déjà trouvé preneur</p>
-                    <button onClick={() => navigate('/')} className="text-xs text-green-700 hover:underline mt-2 inline-block">
+                : <div className="empty-state-card" style={{ padding: '1.5rem' }}>
+                    <p className="empty-state-title">Cet objet a déjà trouvé preneur</p>
+                    <button onClick={() => navigate('/')} className="login-switch-btn" style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>
                       Voir d'autres annonces →
                     </button>
                   </div>
               }
             </div>
-            <div className="bg-green-50 rounded-xl border border-green-100 p-4">
-              <p className="text-xs text-green-800 font-medium mb-1">💡 Bon à savoir</p>
-              <p className="text-xs text-green-700 leading-relaxed">
+            <div className="tips-box">
+              <p className="tips-title">💡 Bon à savoir</p>
+              <p className="tips-text">
                 En contactant le donateur, vous participez à réduire le gaspillage. Merci pour votre engagement !
               </p>
             </div>

@@ -71,76 +71,76 @@ export default function Dashboard() {
   }
 
   if (loading) return (
-    <div className="min-h-screen bg-[#fdfaf0] flex flex-col">
+    <div className="dashboard-layout flex-col" style={{ display: 'flex' }}>
       <Header user={user} />
-      <div className="flex items-center justify-center flex-1">
-        <div className="animate-spin w-10 h-10 border-4 border-[#dbd7cc] border-t-[#10b981] rounded-full" />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+        <div className="spinner" />
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-[#fdfaf0]">
+    <div className="dashboard-layout">
       <Header user={user} />
       {/* HERO */}
       <motion.section
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="max-w-4xl mx-auto px-4 sm:px-8 mt-6 sm:mt-12 mb-10 flex flex-col items-center text-center"
+        className="dashboard-hero"
       >
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className="bg-white/60 backdrop-blur-sm shadow-xl rounded-3xl px-5 sm:px-12 py-10 sm:py-14 border border-[#ece7db] flex flex-col gap-6 items-center"
+          className="dashboard-hero-container"
         >
           <motion.h1
-            className="text-[2rem] md:text-4xl font-extrabold tracking-tight text-[#047857] mb-2"
+            className="dashboard-title"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.5 }}
-            style={{ fontFamily: 'var(--font-display)' }}
           >
-            Réinventer le don, <span className="text-[#10b981]">ensemble.</span>
+            Réinventer le don, <span>ensemble.</span>
           </motion.h1>
           <motion.p
-            className="text-lg md:text-xl text-[#111827] max-w-2xl mb-3"
+            className="dashboard-subtitle"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.5 }}
           >
             Zero Gachis vous aide à donner, partager ou trouver des objets près de chez vous,
-            pour une planète <span className="font-medium text-[#10b981]">plus verte</span> et une vie <span className="font-medium text-[#047857]">plus simple</span>.
+            pour une planète <span className="primary-span">plus verte</span> et une vie <span>plus simple</span>.
           </motion.p>
-          <div className="flex flex-col sm:flex-row gap-4 mt-3">
+          <div className="dashboard-hero-ctas">
             <motion.button
               whileHover={{ scale: 1.045 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => navigate('/publier')}
-              className="bg-[#10b981] hover:bg-[#047857] text-white text-lg font-semibold px-7 py-3 rounded-3xl shadow-md transition-all outline-none"
+              className="btn btn-primary"
             >
               + Déposer un objet
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/annonces')}
-              className="bg-[#fff] border-2 border-[#10b981] text-[#047857] font-semibold text-lg px-7 py-3 rounded-3xl shadow transition-all hover:bg-[#fdfaf0]"
+              onClick={() => navigate('/')}
+              className="btn btn-outline"
             >
               Trouver un objet
             </motion.button>
           </div>
-          <div className="mt-4">
+          <div style={{ marginTop: '1rem' }}>
             <button
               onClick={handleLogout}
-              className="text-sm text-[#53544a] hover:text-[#047857] px-4 py-2 rounded-2xl border border-[#ece7db] bg-white/60 transition-all"
+              className="btn btn-outline btn-sm"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.6)' }}
             >
               Déconnexion
             </button>
           </div>
         </motion.div>
-        <p className="mt-6 text-[#8ca08d] text-sm md:text-base hidden sm:block">Connecté en tant que <span className="text-[#047857] font-medium">{user?.email}</span></p>
+        <p className="dashboard-user-email">Connecté en tant que <span>{user?.email}</span></p>
       </motion.section>
 
       {/* STATS */}
@@ -148,56 +148,56 @@ export default function Dashboard() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.9 }}
-        className="max-w-4xl mx-auto px-4 sm:px-8"
+        className="stats-section"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+        <div className="stats-grid">
           <motion.div
             whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.07)" }}
-            className="rounded-3xl bg-white/60 shadow backdrop-blur border border-[#ece7db] px-7 py-8 flex flex-col items-center"
+            className="stat-card"
           >
-            <span className="text-3xl md:text-4xl font-bold text-[#047857]">{annonces.length}</span>
-            <span className="text-md mt-2 text-[#4c755d]">Annonces publiées</span>
+            <span className="stat-number">{annonces.length}</span>
+            <span className="stat-label">Annonces publiées</span>
           </motion.div>
           <motion.div
             whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.13)" }}
-            className="rounded-3xl bg-white/60 shadow backdrop-blur border border-[#ece7db] px-7 py-8 flex flex-col items-center"
+            className="stat-card"
           >
-            <span className="text-3xl md:text-4xl font-bold text-[#10b981]">{stats.actives}</span>
-            <span className="text-md mt-2 text-[#4c755d]">En cours</span>
+            <span className="stat-number">{stats.actives}</span>
+            <span className="stat-label">En cours</span>
           </motion.div>
           <motion.div
             whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.06)" }}
-            className="rounded-3xl bg-white/60 shadow backdrop-blur border border-[#ece7db] px-7 py-8 flex flex-col items-center"
+            className="stat-card"
           >
-            <span className="text-3xl md:text-4xl font-bold text-[#b9bdad]">{stats.donnees}</span>
-            <span className="text-md mt-2 text-[#756e68]">Objets donnés</span>
+            <span className="stat-number">{stats.donnees}</span>
+            <span className="stat-label">Objets donnés</span>
           </motion.div>
         </div>
       </motion.section>
 
       {/* FEATURES */}
       <motion.section
-        className="max-w-5xl mx-auto px-4 sm:px-8 mb-16"
+        className="features-section"
         initial={{ opacity: 0, y: 35 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.8, delay: 0.14, ease: 'easeInOut' }}
       >
-        <h3 className="text-center text-2xl md:text-3xl font-bold mb-8 text-[#047857]" style={{fontFamily: 'var(--font-display)'}}>Pourquoi Zero Gachis&nbsp;?</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <h3 className="features-title">Pourquoi Zero Gachis&nbsp;?</h3>
+        <div className="features-grid">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
-              className="rounded-3xl bg-[#fff] shadow-lg hover:shadow-xl border border-[#f2ecde] px-7 py-8 flex flex-col items-center space-y-2 transition-all"
+              className="feature-card"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               whileHover={{ scale: 1.03 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: 0.12 * i }}
             >
-              <div className="text-4xl mb-2">{f.icon}</div>
-              <h4 className="text-lg font-semibold text-[#047857]">{f.title}</h4>
-              <p className="text-sm text-[#433f3c]">{f.desc}</p>
+              <div className="feature-icon">{f.icon}</div>
+              <h4 className="feature-title">{f.title}</h4>
+              <p className="feature-desc">{f.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -208,13 +208,13 @@ export default function Dashboard() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.55 }}
-        className="max-w-4xl mx-auto px-4 sm:px-8 pb-16"
+        className="listings-section"
       >
-        <div className="flex items-center justify-between mb-7">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#047857] tracking-tight" style={{fontFamily: 'var(--font-display)'}}>Mes annonces</h2>
+        <div className="listings-header">
+          <h2 className="listings-title">Mes annonces</h2>
           <motion.button
             onClick={() => navigate('/publier')}
-            className="bg-[#10b981] hover:bg-[#047857] text-white font-semibold px-6 py-3 rounded-3xl text-base shadow transition-all"
+            className="btn btn-primary"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
           >
@@ -223,24 +223,24 @@ export default function Dashboard() {
         </div>
         {annonces.length === 0 ? (
           <motion.div
-            className="text-center py-16 bg-white/60 rounded-3xl border border-dashed border-[#ece7db] shadow"
+            className="empty-state-card"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           >
-            <div className="text-6xl mb-4 opacity-15">📭</div>
-            <p className="text-[#7e968c] font-medium mb-1">Aucune annonce pour l'instant</p>
-            <p className="text-[#b3bbb6] text-sm mb-7">Publiez votre premier objet pour aider à réduire le gaspillage.</p>
+            <div className="empty-state-icon" style={{ opacity: 0.2 }}>📭</div>
+            <p className="empty-state-title">Aucune annonce pour l'instant</p>
+            <p className="empty-state-subtitle" style={{ marginBottom: '1.5rem' }}>Publiez votre premier objet pour aider à réduire le gaspillage.</p>
             <button
               onClick={() => navigate('/publier')}
-              className="bg-[#10b981] hover:bg-[#047857] text-white font-semibold text-base px-7 py-2.5 rounded-3xl shadow transition-all"
+              className="btn btn-primary"
             >
               Publier maintenant
             </button>
           </motion.div>
         ) : (
           <motion.div
-            className="space-y-5"
+            className="listings-list"
             initial="hidden"
             animate="visible"
             variants={{
@@ -257,32 +257,32 @@ export default function Dashboard() {
               return (
                 <motion.div
                   key={annonce.id}
-                  className="bg-white/80 rounded-3xl border border-[#ece7db] shadow-sm p-5 flex items-center gap-5 hover:shadow-md transition-all group"
+                  className="listing-row group"
                   initial={{ opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.06, duration: 0.35 }}
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-[#fdfaf0] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                  <div className="listing-thumbnail-wrapper">
                     {annonce.image_url
-                      ? <img src={annonce.image_url} alt={annonce.titre} className="w-full h-full object-cover rounded-2xl" />
-                      : <div className="text-3xl opacity-20">📦</div>
+                      ? <img src={annonce.image_url} alt={annonce.titre} className="listing-thumbnail" />
+                      : <div className="listing-thumbnail-placeholder">📦</div>
                     }
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-base font-semibold text-[#047857] truncate">{annonce.titre}</p>
-                    <p className="text-xs text-[#7a857f] mt-0.5">{annonce.categorie} · {new Date(annonce.created_at).toLocaleDateString('fr')}</p>
+                  <div className="listing-info">
+                    <p className="listing-title">{annonce.titre}</p>
+                    <p className="listing-meta">{annonce.categorie} · {new Date(annonce.created_at).toLocaleDateString('fr')}</p>
                   </div>
                   <Badge variant={cfg.variant}>{cfg.label}</Badge>
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="listing-actions">
                     <button
                       onClick={() => navigate(`/annonce/${annonce.id}`)}
-                      className="text-xs text-[#047857] hover:text-[#10b981] px-3 py-1.5 rounded-xl hover:bg-[#f1fce7] transition-all border border-[#e0f6e5]"
+                      className="btn-action view"
                     >
                       Voir
                     </button>
                     <button
                       onClick={() => deleteAnnonce(annonce.id)}
-                      className="text-xs text-red-500 hover:text-red-700 px-3 py-1.5 rounded-xl hover:bg-red-50 transition-all border border-[#ffebeb]"
+                      className="btn-action delete"
                     >
                       Supprimer
                     </button>
