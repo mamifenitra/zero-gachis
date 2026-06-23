@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../utils/supabaseClient'
+import { useAuth } from '../hooks/useAuth'
 import { motion } from 'framer-motion'
 import Header from '../components/Header'
 import Badge from '../components/Badge'
-
-const STATUT_CONFIG = {
-  actif:       { variant: 'success', label: 'Active' },
-  donné:       { variant: 'gray',    label: 'Donnée' },
-  disponible:  { variant: 'success', label: 'Disponible' },
-  trouvé:      { variant: 'amber',   label: 'Trouvée' },
-}
+import Button from '../components/Button'
+import LoadingSpinner from '../components/LoadingSpinner'
+import { STATUT, STATUT_CONFIG, isAvailable } from '../constants'
 
 const features = [
   {
@@ -25,64 +22,77 @@ const features = [
   },
   {
     icon: '🚀',
-    title: 'Simple & Rapide',
+    title: 'Simple & rapide',
     desc: 'Publiez, donnez ou récupérez en quelques clics seulement.',
   },
-];
+]
 
 export default function Dashboard() {
-  const [user, setUser] = useState(null)
+  const { user } = useAuth()
   const [annonces, setAnnonces] = useState([])
   const [stats, setStats] = useState({ actives: 0, donnees: 0 })
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
-  useEffect(() => { checkAuth() }, [])
+  useEffect(() => {
+    if (!user) return
 
-  async function checkAuth() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { navigate('/login'); return }
-    setUser(user)
-    fetchAnnonces(user.id)
-  }
+    async function fetchAnnonces() {
+      const { data } = await supabase
+        .from('annonces')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
 
-  async function fetchAnnonces(userId) {
-    const { data } = await supabase
-      .from('annonces').select('*').eq('user_id', userId).order('created_at', { ascending: false })
-    if (data) {
-      setAnnonces(data)
-      setStats({
-        actives: data.filter(a => a.statut === 'actif' || a.statut === 'disponible').length,
-        donnees: data.filter(a => a.statut === 'donné').length,
-      })
+      if (data) {
+        setAnnonces(data)
+        setStats({
+          actives: data.filter(a => isAvailable(a.statut)).length,
+          donnees: data.filter(a => a.statut === STATUT.DONNE).length,
+        })
+      }
+      setLoading(false)
     }
-    setLoading(false)
+
+    fetchAnnonces()
+  }, [user])
+
+  async function markAsDonne(id) {
+    if (!confirm('Marquer cet objet comme donné ?')) return
+    const { error } = await supabase
+      .from('annonces')
+      .update({ statut: STATUT.DONNE })
+      .eq('id', id)
+    if (error) return
+    setAnnonces(prev => {
+      const updated = prev.map(a => a.id === id ? { ...a, statut: STATUT.DONNE } : a)
+      setStats({
+        actives: updated.filter(a => isAvailable(a.statut)).length,
+        donnees: updated.filter(a => a.statut === STATUT.DONNE).length,
+      })
+      return updated
+    })
   }
 
   async function deleteAnnonce(id) {
     if (!confirm('Supprimer cette annonce ?')) return
     await supabase.from('annonces').delete().eq('id', id)
-    setAnnonces(annonces.filter(a => a.id !== id))
+    setAnnonces(prev => {
+      const updated = prev.filter(a => a.id !== id)
+      setStats({
+        actives: updated.filter(a => isAvailable(a.statut)).length,
+        donnees: updated.filter(a => a.statut === STATUT.DONNE).length,
+      })
+      return updated
+    })
   }
 
-  async function handleLogout() {
-    await supabase.auth.signOut()
-    navigate('/login')
-  }
-
-  if (loading) return (
-    <div className="dashboard-layout flex-col" style={{ display: 'flex' }}>
-      <Header user={user} />
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-        <div className="spinner" />
-      </div>
-    </div>
-  )
+  if (loading) return <LoadingSpinner fullPage withHeader />
 
   return (
     <div className="dashboard-layout">
-      <Header user={user} />
-      {/* HERO */}
+      <Header />
+
       <motion.section
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -109,41 +119,17 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.5 }}
           >
-            Zero Gachis vous aide à donner, partager ou trouver des objets près de chez vous,
+            Zéro Gâchis vous aide à donner, partager ou trouver des objets près de chez vous,
             pour une planète <span className="primary-span">plus verte</span> et une vie <span>plus simple</span>.
           </motion.p>
           <div className="dashboard-hero-ctas">
-            <motion.button
-              whileHover={{ scale: 1.045 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/publier')}
-              className="btn btn-primary"
-            >
-              + Déposer un objet
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/')}
-              className="btn btn-outline"
-            >
-              Trouver un objet
-            </motion.button>
-          </div>
-          <div style={{ marginTop: '1rem' }}>
-            <button
-              onClick={handleLogout}
-              className="btn btn-outline btn-sm"
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.6)' }}
-            >
-              Déconnexion
-            </button>
+            <Button onClick={() => navigate('/publier')}>+ Déposer un objet</Button>
+            <Button variant="outline" onClick={() => navigate('/')}>Trouver un objet</Button>
           </div>
         </motion.div>
         <p className="dashboard-user-email">Connecté en tant que <span>{user?.email}</span></p>
       </motion.section>
 
-      {/* STATS */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -151,31 +137,21 @@ export default function Dashboard() {
         className="stats-section"
       >
         <div className="stats-grid">
-          <motion.div
-            whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.07)" }}
-            className="stat-card"
-          >
+          <motion.div whileHover={{ y: -5 }} className="stat-card">
             <span className="stat-number">{annonces.length}</span>
             <span className="stat-label">Annonces publiées</span>
           </motion.div>
-          <motion.div
-            whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.13)" }}
-            className="stat-card"
-          >
+          <motion.div whileHover={{ y: -5 }} className="stat-card">
             <span className="stat-number">{stats.actives}</span>
             <span className="stat-label">En cours</span>
           </motion.div>
-          <motion.div
-            whileHover={{ y: -5, boxShadow: "0 8px 24px rgba(16,185,129,.06)" }}
-            className="stat-card"
-          >
+          <motion.div whileHover={{ y: -5 }} className="stat-card">
             <span className="stat-number">{stats.donnees}</span>
             <span className="stat-label">Objets donnés</span>
           </motion.div>
         </div>
       </motion.section>
 
-      {/* FEATURES */}
       <motion.section
         className="features-section"
         initial={{ opacity: 0, y: 35 }}
@@ -183,7 +159,7 @@ export default function Dashboard() {
         viewport={{ once: true }}
         transition={{ duration: 0.8, delay: 0.14, ease: 'easeInOut' }}
       >
-        <h3 className="features-title">Pourquoi Zero Gachis&nbsp;?</h3>
+        <h3 className="features-title">Pourquoi Zéro Gâchis&nbsp;?</h3>
         <div className="features-grid">
           {features.map((f, i) => (
             <motion.div
@@ -203,7 +179,6 @@ export default function Dashboard() {
         </div>
       </motion.section>
 
-      {/* MES ANNONCES */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -212,15 +187,9 @@ export default function Dashboard() {
       >
         <div className="listings-header">
           <h2 className="listings-title">Mes annonces</h2>
-          <motion.button
-            onClick={() => navigate('/publier')}
-            className="btn btn-primary"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            + Nouvelle annonce
-          </motion.button>
+          <Button onClick={() => navigate('/publier')}>+ Nouvelle annonce</Button>
         </div>
+
         {annonces.length === 0 ? (
           <motion.div
             className="empty-state-card"
@@ -228,36 +197,19 @@ export default function Dashboard() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           >
-            <div className="empty-state-icon" style={{ opacity: 0.2 }}>📭</div>
-            <p className="empty-state-title">Aucune annonce pour l'instant</p>
-            <p className="empty-state-subtitle" style={{ marginBottom: '1.5rem' }}>Publiez votre premier objet pour aider à réduire le gaspillage.</p>
-            <button
-              onClick={() => navigate('/publier')}
-              className="btn btn-primary"
-            >
-              Publier maintenant
-            </button>
+            <div className="empty-state-icon">📭</div>
+            <p className="empty-state-title">Aucune annonce pour l&apos;instant</p>
+            <p className="empty-state-subtitle">Publiez votre premier objet pour aider à réduire le gaspillage.</p>
+            <Button onClick={() => navigate('/publier')}>Publier maintenant</Button>
           </motion.div>
         ) : (
-          <motion.div
-            className="listings-list"
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: {},
-              visible: {
-                transition: {
-                  staggerChildren: 0.09,
-                }
-              }
-            }}
-          >
+          <div className="listings-list">
             {annonces.map((annonce, idx) => {
               const cfg = STATUT_CONFIG[annonce.statut] || { variant: 'gray', label: annonce.statut }
               return (
                 <motion.div
                   key={annonce.id}
-                  className="listing-row group"
+                  className="listing-row"
                   initial={{ opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.06, duration: 0.35 }}
@@ -270,27 +222,28 @@ export default function Dashboard() {
                   </div>
                   <div className="listing-info">
                     <p className="listing-title">{annonce.titre}</p>
-                    <p className="listing-meta">{annonce.categorie} · {new Date(annonce.created_at).toLocaleDateString('fr')}</p>
+                    <p className="listing-meta">
+                      {annonce.categorie} · {new Date(annonce.created_at).toLocaleDateString('fr')}
+                    </p>
                   </div>
                   <Badge variant={cfg.variant}>{cfg.label}</Badge>
                   <div className="listing-actions">
-                    <button
-                      onClick={() => navigate(`/annonce/${annonce.id}`)}
-                      className="btn-action view"
-                    >
+                    <button type="button" onClick={() => navigate(`/annonce/${annonce.id}`)} className="btn-action view">
                       Voir
                     </button>
-                    <button
-                      onClick={() => deleteAnnonce(annonce.id)}
-                      className="btn-action delete"
-                    >
+                    {isAvailable(annonce.statut) && (
+                      <button type="button" onClick={() => markAsDonne(annonce.id)} className="btn-action donate">
+                        Donné
+                      </button>
+                    )}
+                    <button type="button" onClick={() => deleteAnnonce(annonce.id)} className="btn-action delete">
                       Supprimer
                     </button>
                   </div>
                 </motion.div>
               )
             })}
-          </motion.div>
+          </div>
         )}
       </motion.section>
     </div>

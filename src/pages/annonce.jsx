@@ -1,61 +1,86 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../utils/supabaseClient'
+import { useAuth } from '../hooks/useAuth'
+import { CAT_ICONS, STATUT, isAvailable } from '../constants'
 import Header from '../components/Header'
-
-const CAT_ICONS = {
-  livres: '📚', vêtements: '👕', meubles: '🛋️',
-  électronique: '💻', jouets: '🧸', autre: '📦'
-}
+import Button from '../components/Button'
+import LoadingSpinner from '../components/LoadingSpinner'
 
 export default function Annonce() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [annonce, setAnnonce] = useState(null)
-  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [actionLoading, setActionLoading] = useState(false)
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => setUser(user))
-    supabase.from('annonces').select('*').eq('id', id).single()
-      .then(({ data }) => { setAnnonce(data); setLoading(false) })
+    async function fetchAnnonce() {
+      setLoading(true)
+      setError('')
+      const { data, error: fetchError } = await supabase
+        .from('annonces')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (fetchError) {
+        setError('Annonce introuvable.')
+      } else {
+        setAnnonce(data)
+      }
+      setLoading(false)
+    }
+
+    fetchAnnonce()
   }, [id])
 
   const contacter = () => {
-    if (!user) { navigate('/login'); return }
-    if (user.id === annonce.user_id) { alert("C'est votre propre annonce !"); return }
+    if (!user) {
+      navigate('/login', { state: { from: `/annonce/${id}` } })
+      return
+    }
+    if (user.id === annonce.user_id) return
     navigate(`/messages/${annonce.id}/${annonce.user_id}`)
   }
 
-  if (loading) return (
-    <div className="min-h-screen bg-stone-50">
-      <Header user={user} />
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-6 h-6 border-2 border-stone-300 border-t-green-600 rounded-full" />
-      </div>
-    </div>
-  )
+  async function markAsDonne() {
+    if (!confirm('Marquer cet objet comme donné ?')) return
+    setActionLoading(true)
+    const { error: updateError } = await supabase
+      .from('annonces')
+      .update({ statut: STATUT.DONNE })
+      .eq('id', id)
+    if (!updateError) {
+      setAnnonce(prev => ({ ...prev, statut: STATUT.DONNE }))
+    }
+    setActionLoading(false)
+  }
 
-  if (!annonce) return (
-    <div className="min-h-screen bg-stone-50">
-      <Header user={user} />
-      <div className="max-w-3xl mx-auto px-4 py-24 text-center">
-        <p className="text-stone-600 mb-6">Annonce introuvable.</p>
-        <button onClick={() => navigate('/')} className="text-sm text-green-700 hover:underline">← Retour à l'accueil</button>
-      </div>
-    </div>
-  )
+  if (loading) return <LoadingSpinner fullPage withHeader />
 
-  const isAvailable = annonce.statut === 'disponible' || annonce.statut === 'actif'
+  if (error || !annonce) {
+    return (
+      <div className="annonce-detail-layout">
+        <Header />
+        <div className="annonce-not-found container">
+          <p>{error || 'Annonce introuvable.'}</p>
+          <Button variant="ghost" onClick={() => navigate('/')}>← Retour à l&apos;accueil</Button>
+        </div>
+      </div>
+    )
+  }
+
+  const available = isAvailable(annonce.statut)
+  const isOwner = user?.id === annonce.user_id
 
   return (
     <div className="annonce-detail-layout">
-      <Header user={user} />
+      <Header />
       <div className="annonce-detail-container container">
-        <button
-          onClick={() => navigate(-1)}
-          className="back-btn"
-        >
+        <button type="button" onClick={() => navigate(-1)} className="back-btn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           Retour
         </button>
@@ -79,35 +104,46 @@ export default function Annonce() {
           <div className="detail-sidebar-column">
             <div className="detail-sticky-card">
               <div className="detail-badge-row">
-                <span className={`status-indicator-badge ${isAvailable ? 'available' : 'claimed'}`}>
-                  {isAvailable && <span className="status-pulse animate-pulse"></span>}
-                  {isAvailable ? 'Disponible' : 'Déjà donné'}
+                <span className={`status-indicator-badge ${available ? 'available' : 'claimed'}`}>
+                  {available && <span className="status-pulse animate-pulse" />}
+                  {available ? 'Disponible' : 'Déjà donné'}
                 </span>
                 <span className="badge badge-outline">
                   {CAT_ICONS[annonce.categorie]} {annonce.categorie}
                 </span>
               </div>
-              <h1 className="detail-title">
-                {annonce.titre}
-              </h1>
+              <h1 className="detail-title">{annonce.titre}</h1>
               <p className="detail-date">
                 Publié le {new Date(annonce.created_at).toLocaleDateString('fr', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
-              {isAvailable
-                ? <button
-                    onClick={contacter}
-                    className="btn btn-primary"
-                    style={{ width: '100%', padding: '0.75rem' }}
-                  >
-                    Contacter le donateur
+
+              {isOwner ? (
+                <div className="owner-actions">
+                  {available && (
+                    <Button
+                      onClick={markAsDonne}
+                      disabled={actionLoading}
+                      className="btn-full"
+                    >
+                      {actionLoading ? 'Mise à jour…' : 'Marquer comme donné'}
+                    </Button>
+                  )}
+                  <Button variant="outline" onClick={() => navigate('/dashboard')} className="btn-full">
+                    Gérer mes annonces
+                  </Button>
+                </div>
+              ) : available ? (
+                <Button onClick={contacter} className="btn-full btn-lg">
+                  Contacter le donateur
+                </Button>
+              ) : (
+                <div className="empty-state-card empty-state-compact">
+                  <p className="empty-state-title">Cet objet a déjà trouvé preneur</p>
+                  <button type="button" onClick={() => navigate('/')} className="login-switch-btn">
+                    Voir d&apos;autres annonces →
                   </button>
-                : <div className="empty-state-card" style={{ padding: '1.5rem' }}>
-                    <p className="empty-state-title">Cet objet a déjà trouvé preneur</p>
-                    <button onClick={() => navigate('/')} className="login-switch-btn" style={{ fontSize: '0.75rem', marginTop: '0.5rem' }}>
-                      Voir d'autres annonces →
-                    </button>
-                  </div>
-              }
+                </div>
+              )}
             </div>
             <div className="tips-box">
               <p className="tips-title">💡 Bon à savoir</p>

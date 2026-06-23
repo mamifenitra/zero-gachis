@@ -1,24 +1,29 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Home from "./pages/home.jsx";
-import Login from "./pages/login";
-import Dashboard from "./pages/dashboard";
-import Annonce from "./pages/annonce.jsx";
-import Publier from "./pages/publier.jsx";
-import Messages from "./pages/messages.jsx";
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import Home from './pages/home.jsx'
+import Login from './pages/login'
+import Dashboard from './pages/dashboard'
+import Annonce from './pages/annonce.jsx'
+import Publier from './pages/publier.jsx'
+import Messages from './pages/messages.jsx'
+import Conversations from './pages/conversations.jsx'
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/annonce/:id" element={<Annonce />} />
-        <Route path="/publier" element={<Publier />} />
-        <Route path="/messages/:annonce_id/:destinataire_id" element={<Messages />} />
-        {/* Ajoutez d'autres routes ici si nécessaire */}
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/annonce/:id" element={<Annonce />} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
+          <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
+          <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   )
 }
 

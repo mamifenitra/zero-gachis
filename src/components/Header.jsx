@@ -1,16 +1,20 @@
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import Button from './Button'
 
-export default function Header({ user }) {
+export default function Header() {
   const navigate = useNavigate()
+  const { user, signOut } = useAuth()
+
+  async function handleLogout() {
+    await signOut()
+    navigate('/')
+  }
 
   return (
     <header className="app-header">
       <div className="header-container container">
-        {/* Logo */}
-        <button
-          onClick={() => navigate('/')}
-          className="logo-btn"
-        >
+        <button onClick={() => navigate('/')} className="logo-btn" aria-label="Accueil Zéro Gâchis">
           <div className="logo-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22V12M12 12C12 7 7 4 2 6M12 12C12 7 17 4 22 6"/>
@@ -19,32 +23,28 @@ export default function Header({ user }) {
           <span className="brand-name">Zéro Gâchis</span>
         </button>
 
-        {/* Nav */}
-        <div className="header-nav">
+        <nav className="header-nav">
           {user ? (
             <>
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="btn btn-ghost btn-sm"
-              >
+              <Button variant="ghost" size="sm" onClick={() => navigate('/messages')}>
+                Messages
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>
                 Mon espace
-              </button>
-              <button
-                onClick={() => navigate('/publier')}
-                className="btn btn-primary btn-sm"
-              >
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => navigate('/publier')}>
                 + Publier
-              </button>
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                Déconnexion
+              </Button>
             </>
           ) : (
-            <button
-              onClick={() => navigate('/login')}
-              className="btn btn-secondary btn-sm"
-            >
+            <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
               Se connecter
-            </button>
+            </Button>
           )}
-        </div>
+        </nav>
       </div>
     </header>
   )

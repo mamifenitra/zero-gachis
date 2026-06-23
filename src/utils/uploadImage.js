@@ -1,21 +1,32 @@
-import { supabase } from '../utils/supabaseClient';
+import { supabase } from './supabaseClient'
 
-export async function uploadImage (file) {
-    
-    const fileName = `${Date.now()}_${file.name}`;
+const MAX_SIZE = 5 * 1024 * 1024
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
-    const { data, error } = await supabase.storage
-        .from('donation-images')
-        .upload(fileName, file);
+export function validateImage(file) {
+  if (!file.type.startsWith('image/') || !ALLOWED_TYPES.includes(file.type)) {
+    throw new Error('Format accepté : JPG, PNG, WebP ou GIF.')
+  }
+  if (file.size > MAX_SIZE) {
+    throw new Error('L\'image ne doit pas dépasser 5 Mo.')
+  }
+}
 
-    if (error) {
-        console.error('Error uploading image:', error);
-        throw error;
-    }
+export async function uploadImage(file) {
+  validateImage(file)
 
-    const { data: urlData } = supabase.storage
-        .from('donation-images')
-        .getPublicUrl(fileName);
+  const ext = file.name.split('.').pop()
+  const fileName = `${Date.now()}_${crypto.randomUUID()}.${ext}`
 
-    return urlData.publicUrl;
+  const { error } = await supabase.storage
+    .from('donation-images')
+    .upload(fileName, file)
+
+  if (error) throw error
+
+  const { data: urlData } = supabase.storage
+    .from('donation-images')
+    .getPublicUrl(fileName)
+
+  return urlData.publicUrl
 }

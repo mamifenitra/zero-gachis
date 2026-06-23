@@ -1,16 +1,71 @@
-# React + Vite
+# Zéro Gâchis
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Plateforme anti-gaspillage pour donner une seconde vie aux objets inutilisés. Publiez gratuitement, trouvez des objets près de chez vous et échangez via messagerie intégrée.
 
-Currently, two official plugins are available:
+## Fonctionnalités
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Parcourir les annonces par catégorie, recherche et rayon géographique
+- Publier une annonce avec photo et géolocalisation
+- Contacter un donateur via messagerie en temps réel
+- Gérer ses annonces (marquer comme donné, supprimer)
+- Authentification sécurisée via Supabase
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend** : React 19, Vite, React Router
+- **Backend** : Supabase (Auth, Postgres, Storage, Realtime)
+- **UI** : CSS custom, Framer Motion
 
-## Expanding the ESLint configuration
+## Démarrage
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 1. Cloner et installer
+
+```bash
+npm install
+```
+
+### 2. Configurer Supabase
+
+Copiez `.env.example` vers `.env` et renseignez vos clés :
+
+```bash
+cp .env.example .env
+```
+
+Variables requises :
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+### 3. Schéma base de données
+
+Créez les tables `annonces` et `messages`, un bucket Storage `donation-images`, et activez les politiques RLS appropriées dans Supabase.
+
+### 4. Lancer le projet
+
+```bash
+npm run dev
+```
+
+## Scripts
+
+| Commande        | Description              |
+|-----------------|--------------------------|
+| `npm run dev`   | Serveur de développement |
+| `npm run build` | Build de production      |
+| `npm run lint`  | Vérification ESLint      |
+| `npm run preview` | Prévisualiser le build |
+
+## Structure
+
+```
+src/
+├── components/   # UI réutilisable (Header, Button, Card…)
+├── constants/    # Catégories, statuts
+├── context/      # AuthProvider
+├── pages/        # Routes de l'application
+└── utils/        # Supabase, upload, distance
+```
+
+## Licence
+
+Projet personnel — usage libre.
