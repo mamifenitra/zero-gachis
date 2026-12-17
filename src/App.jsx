@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/home.jsx'
@@ -15,21 +16,23 @@ import Conversations from './pages/conversations.jsx'
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <ErrorBoundary>
-          <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/annonce/:id" element={<Annonce />} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
-            <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
-            <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-          </Routes>
-        </ErrorBoundary>
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/annonce/:id" element={<Annonce />} />
+              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
+              <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
+              <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+            </Routes>
+          </ErrorBoundary>
+        </Router>
+      </ThemeProvider>
     </AuthProvider>
   )
 }

@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useTheme } from '../context/ThemeContext'
 import Button from './Button'
 
 export default function Header() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
+  const { theme, toggleTheme } = useTheme()
 
   async function handleLogout() {
     await signOut()
@@ -24,6 +26,14 @@ export default function Header() {
         </button>
 
         <nav className="header-nav">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="theme-toggle-btn"
+            aria-label={`Passer en mode ${theme === 'light' ? 'sombre' : 'clair'}`}
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
           {user ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => navigate('/messages')}>

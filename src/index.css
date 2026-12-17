@@ -276,6 +276,38 @@ button {
   justify-content: flex-end;
 }
 
+.theme-toggle-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stone-200);
+  background-color: white;
+  color: var(--stone-600);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-left: 0.5rem;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--stone-100);
+  border-color: var(--stone-300);
+}
+
+html.dark .theme-toggle-btn {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-300);
+}
+
+html.dark .theme-toggle-btn:hover {
+  background-color: var(--stone-700);
+  border-color: var(--stone-500);
+}
+
 
 /* 2. Button component */
 .btn {
@@ -2002,4 +2034,442 @@ button {
   font-size: 0.75rem;
   color: var(--stone-400);
   flex-shrink: 0;
+}
+
+/* --- DARK MODE --- */
+html.dark {
+  --bg: var(--stone-900);
+  --bg-card: var(--stone-800);
+  --border: var(--stone-700);
+  --border-focus: var(--green-500);
+  --text-primary: var(--stone-100);
+  --text-secondary: var(--stone-400);
+  --text-muted: var(--stone-500);
+  --accent: var(--green-500);
+  --accent-light: var(--green-900);
+  --accent-dark: var(--green-300);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+
+  --skeleton-bg: var(--stone-700);
+  --skeleton-highlight: var(--stone-600);
+}
+
+html.dark body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+}
+
+html.dark .app-header {
+  background-color: rgba(15, 23, 20, 0.85);
+  border-bottom-color: var(--border);
+}
+
+html.dark .logo-icon {
+  background-color: var(--green-500);
+}
+
+html.dark .brand-name {
+  color: var(--stone-100);
+}
+
+html.dark .btn-secondary {
+  background-color: var(--stone-100);
+  color: var(--stone-900);
+}
+
+html.dark .btn-secondary:hover {
+  background-color: var(--stone-200);
+}
+
+html.dark .btn-outline {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-100);
+}
+
+html.dark .btn-outline:hover {
+  background-color: var(--stone-700);
+  border-color: var(--stone-500);
+}
+
+html.dark .btn-ghost {
+  color: var(--stone-400);
+}
+
+html.dark .btn-ghost:hover {
+  background-color: var(--stone-700);
+  color: var(--stone-100);
+}
+
+html.dark .badge-outline {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-300);
+}
+
+html.dark .card,
+html.dark .annonce-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+html.dark .card-image-wrapper {
+  background-color: var(--stone-700);
+}
+
+html.dark .card-badge {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--stone-300);
+}
+
+html.dark .card-title {
+  color: var(--stone-100);
+}
+
+html.dark .card-description {
+  color: var(--stone-400);
+}
+
+html.dark .card-footer {
+  border-top-color: var(--border);
+}
+
+html.dark .distance-tag {
+  color: var(--text-muted);
+}
+
+html.dark .link-arrow {
+  color: var(--green-400);
+}
+
+html.dark .input-label {
+  color: var(--stone-300);
+}
+
+html.dark .input-element {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-100);
+}
+
+html.dark .input-element::placeholder {
+  color: var(--stone-500);
+}
+
+html.dark .input-element:focus {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px var(--green-900);
+}
+
+html.dark .search-bar-input {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-100);
+}
+
+html.dark .search-bar-icon {
+  color: var(--stone-500);
+}
+
+html.dark .search-bar-input:focus {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px var(--green-900);
+}
+
+html.dark .category-pill {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+  color: var(--stone-300);
+}
+
+html.dark .category-pill:hover {
+  border-color: var(--stone-500);
+  color: var(--stone-100);
+}
+
+html.dark .category-pill.active {
+  background-color: var(--stone-100);
+  border-color: var(--stone-100);
+  color: var(--stone-900);
+}
+
+html.dark .rayon-selector {
+  background-color: var(--stone-800);
+  border-color: var(--stone-600);
+}
+
+html.dark .rayon-label {
+  color: var(--stone-400);
+}
+
+html.dark .rayon-label span {
+  color: var(--stone-100);
+}
+
+html.dark .results-count {
+  color: var(--stone-400);
+}
+
+html.dark .results-count span {
+  color: var(--stone-100);
+}
+
+html.dark .empty-state-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+html.dark .empty-state-title {
+  color: var(--stone-300);
+}
+
+html.dark .empty-state-subtitle {
+  color: var(--stone-500);
+}
+
+html.dark .home-layout,
+html.dark .login-layout,
+html.dark .annonce-detail-layout,
+html.dark .publier-layout,
+html.dark .conversations-layout {
+  background-color: var(--bg);
+}
+
+html.dark .dashboard-layout {
+  background-color: var(--stone-900);
+}
+
+html.dark .dashboard-hero-container {
+  background-color: rgba(15, 23, 20, 0.6);
+  border-color: var(--border);
+}
+
+html.dark .dashboard-title,
+html.dark .dashboard-subtitle {
+  color: var(--stone-100);
+}
+
+html.dark .dashboard-subtitle span {
+  color: var(--green-400);
+}
+
+html.dark .dashboard-subtitle .primary-span {
+  color: var(--green-500);
+}
+
+html.dark .stat-card {
+  background-color: rgba(15, 23, 20, 0.6);
+  border-color: var(--border);
+}
+
+html.dark .stat-number {
+  color: var(--stone-100);
+}
+
+html.dark .stat-label {
+  color: var(--stone-400);
+}
+
+html.dark .feature-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+html.dark .feature-title {
+  color: var(--stone-100);
+}
+
+html.dark .feature-desc {
+  color: var(--stone-400);
+}
+
+html.dark .listing-row {
+  background-color: rgba(15, 23, 20, 0.6);
+  border-color: var(--border);
+}
+
+html.dark .listing-thumbnail-wrapper {
+  background-color: var(--stone-800);
+}
+
+html.dark .listing-title {
+  color: var(--stone-100);
+}
+
+html.dark .listing-meta {
+  color: var(--stone-400);
+}
+
+html.dark .back-btn {
+  color: var(--stone-400);
+}
+
+html.dark .back-btn:hover {
+  color: var(--stone-100);
+}
+
+html.dark .detail-image-box {
+  background-color: var(--stone-700);
+  border-color: var(--border);
+}
+
+html.dark .detail-description-box,
+html.dark .detail-sticky-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+html.dark .detail-title {
+  color: var(--stone-100);
+}
+
+html.dark .detail-description-text {
+  color: var(--stone-300);
+}
+
+html.dark .detail-date {
+  color: var(--stone-500);
+}
+
+html.dark .tips-box {
+  background-color: var(--green-900);
+  border-color: var(--green-800);
+}
+
+html.dark .tips-title {
+  color: var(--green-300);
+}
+
+html.dark .tips-text {
+  color: var(--green-300);
+}
+
+html.dark .alert-error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: var(--red-400);
+}
+
+html.dark .alert-success {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.2);
+  color: var(--green-400);
+}
+
+html.dark .login-switch-btn,
+html.dark .auth-switch-btn {
+  color: var(--green-400);
+}
+
+html.dark .login-switch-btn:hover,
+html.dark .auth-switch-btn:hover {
+  text-decoration: underline;
+}
+
+html.dark .bottom-bar-text {
+  color: var(--stone-500);
+}
+
+html.dark .chat-layout {
+  background-color: var(--bg);
+  border-color: var(--border);
+}
+
+html.dark .chat-header {
+  background-color: var(--bg-card);
+  border-bottom-color: var(--border);
+}
+
+html.dark .chat-header-title {
+  color: var(--stone-100);
+}
+
+html.dark .chat-header-subtitle {
+  color: var(--stone-400);
+}
+
+html.dark .chat-empty-icon {
+  background-color: var(--stone-700);
+  color: var(--stone-500);
+}
+
+html.dark .chat-empty-title {
+  color: var(--stone-300);
+}
+
+html.dark .chat-empty-subtitle {
+  color: var(--stone-500);
+}
+
+html.dark .chat-bubble {
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark .chat-message-row.other .chat-bubble {
+  background-color: var(--bg-card);
+  color: var(--stone-100);
+  border-color: var(--border);
+}
+
+html.dark .chat-message-time {
+  color: var(--stone-500);
+}
+
+html.dark .chat-text-input {
+  background-color: var(--stone-800);
+  color: var(--stone-100);
+}
+
+html.dark .chat-text-input::placeholder {
+  color: var(--stone-500);
+}
+
+html.dark .chat-input-form {
+  background-color: var(--bg-card);
+  border-top-color: var(--border);
+}
+
+html.dark .conversation-row {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+html.dark .conversation-row:hover {
+  border-color: var(--green-500);
+}
+
+html.dark .conversation-icon {
+  background-color: var(--green-900);
+}
+
+html.dark .conversation-title {
+  color: var(--stone-100);
+}
+
+html.dark .conversation-preview {
+  color: var(--stone-400);
+}
+
+html.dark .conversation-time {
+  color: var(--stone-500);
+}
+
+html.dark .spinner {
+  border-color: var(--stone-700);
+  border-top-color: var(--green-500);
+}
+
+html.dark .skeleton {
+  background: linear-gradient(90deg, var(--stone-700) 25%, var(--stone-600) 50%, var(--stone-700) 75%);
+}
+
+html.dark .auth-card,
+html.dark .login-card {
+  background-color: var(--bg-card);
+  border-color: var(--border);
 }
