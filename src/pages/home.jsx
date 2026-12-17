@@ -4,6 +4,7 @@ import { CATEGORIES_WITH_ALL, formatCategory } from '../constants'
 import { distanceKm } from '../utils/distance'
 import Header from '../components/Header'
 import AnnonceCard from '../components/AnnonceCard'
+import Button from '../components/Button'
 
 export default function Home() {
   const [annonces, setAnnonces] = useState([])
@@ -11,6 +12,7 @@ export default function Home() {
   const [categorie, setCategorie] = useState('Tout')
   const [rayonKm, setRayonKm] = useState(50)
   const [recherche, setRecherche] = useState('')
+  const [debouncedRecherche, setDebouncedRecherche] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [displayedCount, setDisplayedCount] = useState(12)
@@ -18,7 +20,14 @@ export default function Home() {
 
   useEffect(() => {
     setDisplayedCount(12)
-  }, [categorie, rayonKm, recherche, userPos])
+  }, [categorie, rayonKm, debouncedRecherche, userPos])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedRecherche(recherche)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [recherche])
 
   useEffect(() => {
     navigator.geolocation?.getCurrentPosition(
@@ -48,8 +57,8 @@ export default function Home() {
 
   const annoncesFiltrees = annonces.filter(a => {
     if (categorie !== 'Tout' && a.categorie !== categorie) return false
-    if (recherche) {
-      const q = recherche.toLowerCase()
+    if (debouncedRecherche) {
+      const q = debouncedRecherche.toLowerCase()
       const matchTitle = a.titre.toLowerCase().includes(q)
       const matchDesc = a.description?.toLowerCase().includes(q)
       if (!matchTitle && !matchDesc) return false

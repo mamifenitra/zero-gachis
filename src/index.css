@@ -2631,4 +2631,11 @@ html.dark .stat-label {
   gap: 1.25rem;
 }
 
+/* --- LOAD MORE --- */
+.load-more-wrapper {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
 /* --- FOOTER --- */
