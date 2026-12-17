@@ -1,20 +1,16 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { CAT_ICONS } from '../constants'
 import { distanceKm } from '../utils/distance'
 
 export default function AnnonceCard({ annonce, userPos }) {
-  const navigate = useNavigate()
   const distance = userPos && annonce.latitude
     ? distanceKm(userPos.lat, userPos.lon, annonce.latitude, annonce.longitude)
     : null
 
   return (
-    <article
+    <Link
+      to={`/annonce/${annonce.id}`}
       className="annonce-card"
-      onClick={() => navigate(`/annonce/${annonce.id}`)}
-      onKeyDown={e => e.key === 'Enter' && navigate(`/annonce/${annonce.id}`)}
-      role="button"
-      tabIndex={0}
       aria-label={`Voir l'annonce : ${annonce.titre}`}
     >
       <div className="card-image-wrapper">
@@ -45,6 +41,6 @@ export default function AnnonceCard({ annonce, userPos }) {
           <span className="link-arrow">Voir →</span>
         </div>
       </div>
-    </article>
+    </Link>
   )
 }

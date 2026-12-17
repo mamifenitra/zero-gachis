@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
+import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/home.jsx'
 import Login from './pages/login'
 import Dashboard from './pages/dashboard'
@@ -13,15 +14,17 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/annonce/:id" element={<Annonce />} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
-          <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
-          <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/annonce/:id" element={<Annonce />} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
+            <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
+            <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+          </Routes>
+        </ErrorBoundary>
       </Router>
     </AuthProvider>
   )
