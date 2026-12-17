@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../context/ThemeContext'
@@ -7,10 +8,12 @@ export default function Header() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   async function handleLogout() {
     await signOut()
     navigate('/')
+    setMenuOpen(false)
   }
 
   return (
@@ -25,7 +28,19 @@ export default function Header() {
           <span className="brand-name">Zéro Gâchis</span>
         </button>
 
-        <nav className="header-nav">
+        <button
+          type="button"
+          className="hamburger-btn"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-expanded={menuOpen}
+        >
+          <span className="hamburger-line"></span>
+          <span className="hamburger-line"></span>
+          <span className="hamburger-line"></span>
+        </button>
+
+        <nav className={`header-nav ${menuOpen ? 'open' : ''}`}>
           <button
             type="button"
             onClick={toggleTheme}
@@ -64,6 +79,10 @@ export default function Header() {
           )}
         </nav>
       </div>
+
+      {menuOpen && (
+        <div className="mobile-menu-overlay" onClick={() => setMenuOpen(false)} />
+      )}
     </header>
   )
 }
