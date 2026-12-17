@@ -108,6 +108,13 @@ export default function Login() {
                 {isSignup ? 'Se connecter' : "S'inscrire"}
               </button>
             </p>
+            {!isSignup && (
+              <p className="login-footer-text">
+                <button type="button" onClick={() => navigate('/reset-password')} className="login-switch-btn">
+                  Mot de passe oublié ?
+                </button>
+              </p>
+            )}
           </div>
         </Card>
       </div>

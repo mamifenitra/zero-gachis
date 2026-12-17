@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/home.jsx'
 import Login from './pages/login'
+import Signup from './pages/signup'
+import ResetPassword from './pages/reset-password'
 import Dashboard from './pages/dashboard'
 import Annonce from './pages/annonce.jsx'
 import Publier from './pages/publier.jsx'
@@ -16,8 +18,10 @@ function App() {
       <Router>
         <ErrorBoundary>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/annonce/:id" element={<Annonce />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />

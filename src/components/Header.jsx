@@ -40,9 +40,14 @@ export default function Header() {
               </Button>
             </>
           ) : (
-            <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
-              Se connecter
-            </Button>
+            <>
+              <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
+                Se connecter
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => navigate('/signup')}>
+                S'inscrire
+              </Button>
+            </>
           )}
         </nav>
       </div>
