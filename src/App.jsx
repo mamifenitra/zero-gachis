@@ -8,6 +8,7 @@ import Login from './pages/login'
 import Signup from './pages/signup'
 import ResetPassword from './pages/reset-password'
 import Dashboard from './pages/dashboard'
+import Profile from './pages/profile'
 import Annonce from './pages/annonce.jsx'
 import Publier from './pages/publier.jsx'
 import Messages from './pages/messages.jsx'
@@ -26,6 +27,7 @@ function App() {
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/annonce/:id" element={<Annonce />} />
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/publier" element={<ProtectedRoute><Publier /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><Conversations /></ProtectedRoute>} />
               <Route path="/messages/:annonce_id/:destinataire_id" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
