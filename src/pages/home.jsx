@@ -13,14 +13,17 @@ export default function Home() {
   const [rayonKm, setRayonKm] = useState(50)
   const [recherche, setRecherche] = useState('')
   const [debouncedRecherche, setDebouncedRecherche] = useState('')
+  const [sortBy, setSortBy] = useState('date')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [displayedCount, setDisplayedCount] = useState(12)
+  const [page, setPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
   const LIMIT = 12
 
   useEffect(() => {
-    setDisplayedCount(12)
-  }, [categorie, rayonKm, debouncedRecherche, userPos])
+    setPage(1)
+    setAnnonces([])
+  }, [categorie, debouncedRecherche, sortBy])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -34,41 +37,67 @@ export default function Home() {
       pos => setUserPos({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
       () => {},
     )
+  }, [])
 
-    async function fetchAnnonces() {
+  useEffect(() => {
+    async function fetchPage() {
       setLoading(true)
       setError('')
-      const { data, error: fetchError } = await supabase
+      const from = (page - 1) * LIMIT
+      const to = from + LIMIT - 1
+
+      let query = supabase
         .from('annonces')
-        .select('*')
+        .select('*', { count: 'exact', head: true })
         .eq('statut', 'disponible')
-        .order('created_at', { ascending: false })
+
+      if (categorie !== 'Tout') {
+        query = query.eq('categorie', categorie)
+      }
+      if (debouncedRecherche) {
+        query = query.ilike('titre', `%${debouncedRecherche}%`)
+      }
+
+      query = query.order('created_at', { ascending: false })
+
+      const { data, error: fetchError, count } = await query.range(from, to)
 
       if (fetchError) {
         setError('Impossible de charger les annonces.')
-      } else if (data) {
-        setAnnonces(data)
+        setAnnonces([])
+        setTotalCount(0)
+      } else {
+        if (page === 1) {
+          setAnnonces(data ?? [])
+        } else {
+          setAnnonces(prev => [...prev, ...(data ?? [])])
+        }
+        setTotalCount(count ?? 0)
       }
       setLoading(false)
     }
 
-    fetchAnnonces()
-  }, [])
+    fetchPage()
+  }, [page, categorie, debouncedRecherche, sortBy])
 
   const annoncesFiltrees = annonces.filter(a => {
-    if (categorie !== 'Tout' && a.categorie !== categorie) return false
-    if (debouncedRecherche) {
-      const q = debouncedRecherche.toLowerCase()
-      const matchTitle = a.titre.toLowerCase().includes(q)
-      const matchDesc = a.description?.toLowerCase().includes(q)
-      if (!matchTitle && !matchDesc) return false
-    }
     if (userPos && a.latitude) {
       const d = distanceKm(userPos.lat, userPos.lon, a.latitude, a.longitude)
       if (d !== null && d > rayonKm) return false
     }
     return true
   })
+
+  const sortedAnnonces = [...annoncesFiltrees].sort((a, b) => {
+    if (sortBy === 'distance' && userPos && a.latitude && b.latitude) {
+      const da = distanceKm(userPos.lat, userPos.lon, a.latitude, a.longitude) || Infinity
+      const db = distanceKm(userPos.lat, userPos.lon, b.latitude, b.longitude) || Infinity
+      return da - db
+    }
+    return 0
+  })
+
+  const totalPages = Math.ceil(totalCount / LIMIT)
 
   return (
     <div className="home-layout">
@@ -135,15 +164,35 @@ export default function Home() {
               />
             </div>
           )}
+
+          <div className="sort-selector">
+            <label className="sort-label">Trier par :</label>
+            <button
+              type="button"
+              onClick={() => setSortBy('date')}
+              className={`sort-pill ${sortBy === 'date' ? 'active' : ''}`}
+            >
+              Plus récent
+            </button>
+            {userPos && (
+              <button
+                type="button"
+                onClick={() => setSortBy('distance')}
+                className={`sort-pill ${sortBy === 'distance' ? 'active' : ''}`}
+              >
+                Plus proche
+              </button>
+            )}
+          </div>
         </div>
 
         {error && <div className="alert-box alert-error">{error}</div>}
 
         {!loading && !error && (
           <p className="results-count">
-            {annoncesFiltrees.length === 0
+            {sortedAnnonces.length === 0
               ? 'Aucune annonce trouvée'
-              : <><span>{annoncesFiltrees.length}</span> annonce{annoncesFiltrees.length > 1 ? 's' : ''} disponible{annoncesFiltrees.length > 1 ? 's' : ''}</>
+              : <><span>{sortedAnnonces.length}</span> annonce{sortedAnnonces.length > 1 ? 's' : ''} disponible{sortedAnnonces.length > 1 ? 's' : ''}</>
             }
           </p>
         )}
@@ -161,7 +210,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-        ) : annoncesFiltrees.length === 0 ? (
+        ) : sortedAnnonces.length === 0 ? (
           <div className="empty-state-card">
             <div className="empty-state-icon">🔍</div>
             <p className="empty-state-title">Aucune annonce trouvée</p>
@@ -170,7 +219,7 @@ export default function Home() {
         ) : (
           <>
             <div className="results-grid">
-              {annoncesFiltrees.slice(0, displayedCount).map((annonce, idx) => (
+              {sortedAnnonces.map((annonce, idx) => (
                 <div
                   key={annonce.id}
                   className="animate-fade-up"
@@ -180,9 +229,9 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            {displayedCount < annoncesFiltrees.length && (
+            {sortedAnnonces.length < totalCount && (
               <div className="load-more-wrapper">
-                <Button onClick={() => setDisplayedCount((prev) => prev + LIMIT)}>Charger plus</Button>
+                <Button onClick={() => setPage(prev => prev + 1)}>Charger plus</Button>
               </div>
             )}
           </>
