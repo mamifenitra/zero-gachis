@@ -13,6 +13,12 @@ export default function Home() {
   const [recherche, setRecherche] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [displayedCount, setDisplayedCount] = useState(12)
+  const LIMIT = 12
+
+  useEffect(() => {
+    setDisplayedCount(12)
+  }, [categorie, rayonKm, recherche, userPos])
 
   useEffect(() => {
     navigator.geolocation?.getCurrentPosition(
@@ -153,17 +159,24 @@ export default function Home() {
             <p className="empty-state-subtitle">Essayez d&apos;ajuster vos filtres ou revenez plus tard</p>
           </div>
         ) : (
-          <div className="results-grid">
-            {annoncesFiltrees.map((annonce, idx) => (
-              <div
-                key={annonce.id}
-                className="animate-fade-up"
-                style={{ animationDelay: `${Math.min(idx * 0.04, 0.4)}s`, opacity: 0, animationFillMode: 'forwards' }}
-              >
-                <AnnonceCard annonce={annonce} userPos={userPos} />
+          <>
+            <div className="results-grid">
+              {annoncesFiltrees.slice(0, displayedCount).map((annonce, idx) => (
+                <div
+                  key={annonce.id}
+                  className="animate-fade-up"
+                  style={{ animationDelay: `${Math.min(idx * 0.04, 0.4)}s`, opacity: 0, animationFillMode: 'forwards' }}
+                >
+                  <AnnonceCard annonce={annonce} userPos={userPos} />
+                </div>
+              ))}
+            </div>
+            {displayedCount < annoncesFiltrees.length && (
+              <div className="load-more-wrapper">
+                <Button onClick={() => setDisplayedCount((prev) => prev + LIMIT)}>Charger plus</Button>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </div>
