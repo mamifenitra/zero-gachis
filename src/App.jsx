@@ -16,6 +16,7 @@ import Conversations from './pages/conversations.jsx'
 import MentionsLegales from './pages/mentions-legales'
 import Cgu from './pages/cgu'
 import PolitiqueConfidentialite from './pages/politique-confidentialite'
+import Favoris from './pages/favoris'
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
               <Route path="/mentions-legales" element={<MentionsLegales />} />
               <Route path="/cgu" element={<Cgu />} />
               <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+              <Route path="/favoris" element={<ProtectedRoute><Favoris /></ProtectedRoute>} />
             </Routes>
           </ErrorBoundary>
         </Router>

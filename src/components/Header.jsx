@@ -39,6 +39,9 @@ export default function Header() {
               <Button variant="ghost" size="sm" onClick={() => navigate('/messages')}>
                 Messages
               </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/favoris')}>
+                Favoris
+              </Button>
               <Button variant="ghost" size="sm" onClick={() => navigate('/profile')}>
                 Mon espace
               </Button>
